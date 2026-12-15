@@ -1,6 +1,6 @@
 <!--
 <p align="center">
-<img src="../static/md/assets/img.png" alt="attention" width="577"/>
+<img src="/static/py_deck/md/assets/img.png" alt="attention" width="577"/>
 </p>
 
 $$ E = mc^2 $$
@@ -630,7 +630,7 @@ Answer  :
 
 
 <p align="center">
-<img src="../static/md/assets/activation.png" alt="activation" width="577"/>
+<img src="/static/py_deck/md/assets/activation.png" alt="activation" width="577"/>
 </p>
 
 
@@ -936,7 +936,7 @@ Answer   :
     * Donc Nb_Input = 2
 
 <p align="center">
-<img src="../static/md/assets/neural_network_01.png" alt="attention" width="577"/>
+<img src="/static/py_deck/md/assets/neural_network_01.png" alt="attention" width="577"/>
 </p>
 
 * L'entrée du modèle est dans le fond et la sortie à l'avant
@@ -985,7 +985,7 @@ Answer   :
     * Donc Nb_Input = 2
 
 <p align="center">
-<img src="../static/md/assets/neural_network_02.png" alt="attention" width="577"/>
+<img src="/static/py_deck/md/assets/neural_network_02.png" alt="attention" width="577"/>
 </p>
 
 * L'entrée du modèle est dans le fond et la sortie à l'avant

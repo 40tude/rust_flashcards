@@ -1,6 +1,6 @@
 <!--
 <p align="center">
-<img src="../static/md/assets/img.png" alt="" width="577"/>
+<img src="/static/py_deck/md/assets/img.png" alt="" width="577"/>
 </p>
 
 $$ E = mc^2 $$
@@ -1285,7 +1285,7 @@ A **Trie** (prefix tree) is a specialized tree data structure used to store a dy
 - A boolean flag (e.g., `is_end_of_word`) is often used at the node level to mark the end of a valid word.
 
 <p align="center">
-<img src="../static/md/assets/trie.png" alt="trie" width="577"/>
+<img src="/static/py_deck/md/assets/trie.png" alt="trie" width="577"/>
 </p>
 
 Source : [Wikipedia](https://en.wikipedia.org/wiki/Trie)
