@@ -18,7 +18,7 @@ This is a Rust-based flashcard web application translated from Python. It serves
 # Build the project
 cargo build
 
-# Run locally (http://localhost:8080/)
+# Run locally (http://localhost:3000/)
 cargo run
 
 # Rebuild database from content files (default deck)

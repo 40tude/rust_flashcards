@@ -31,7 +31,7 @@ cd rust_flashcards
 ```powershell
 cargo run
 ```
-* Open at http://localhost:8080
+* Open at http://localhost:3000 (to use another port, see [Change the port](docs/getting_started.md#change-the-port))
 * Press ENTER
 
 
@@ -56,7 +56,7 @@ cargo run -- --help
 
 # Rebuild and load specific deck
 cargo run -- --rebuild-deck-id deck --deck-id deck
-cargo run -- -r deck --d deck
+cargo run -- -r deck -d deck
 
 # Load deck with custom display name
 cargo run -- --deck-id py_deck --deck-display-name "My Python Deck"
@@ -87,7 +87,7 @@ Configuration priority (highest to lowest):
 │   ├── deck/          # Default deck
 │   │   ├── md/        # Markdown flashcards
 │   │   └── img/       # Images (PNG/WebP)
-│   ├── rust/          # Example: Rust deck
+│   ├── rust_deck/     # Example: Rust deck
 │   │   ├── md/
 │   │   └── img/
 │   ├── css/           # Shared CSS
@@ -182,7 +182,6 @@ git push heroku main # When the dialog box popup, enter ANY name and paste the t
 
 ### Multi-Deck Deployment
 
-
 ```powershell
 heroku create py-deck42 --buildpack emk/rust # # Create Heroku app `py-deck42` with Rust buildpack
 # Keep aside : https://py-deck42-1885ac61ad10.herokuapp.com/ | https://git.heroku.com/py-deck42.git
@@ -199,6 +198,7 @@ git push py-deck42 main
 ```
 
 Below this is how the checklist to deploy the Rust Deck on Heroku
+
 ```powershell
 heroku create rust-deck --buildpack emk/rust # https://rust-deck-befcc06ba7fa.herokuapp.com/ | https://git.heroku.com/rust-deck.git
 heroku config:set DECK_ID=rust_deck DECK_DISPLAY_NAME="My Rust Deck" -a rust-deck
