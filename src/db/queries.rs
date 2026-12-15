@@ -143,6 +143,25 @@ pub fn get_distinct_subcategories(
     Ok(subcategories)
 }
 
+/// Builds an FTS5 query that matches cards containing every keyword.
+///
+/// Each keyword is quoted so that FTS5 reads hyphens, symbols, and words such as
+/// `AND` as text, not as query syntax. A trailing `*` still requests a prefix search.
+fn fts_query(keywords: &[String]) -> String {
+    keywords
+        .iter()
+        .map(|keyword| {
+            let (text, suffix) = match keyword.strip_suffix('*') {
+                Some(stem) => (stem, "*"),
+                None => (keyword.as_str(), ""),
+            };
+            // FTS5 escapes a double quote inside a string by doubling it.
+            format!("\"{}\"{suffix}", text.replace('"', "\"\""))
+        })
+        .collect::<Vec<_>>()
+        .join(" AND ")
+}
+
 /// Counts flashcards matching filter criteria.
 ///
 /// # Errors
@@ -158,7 +177,7 @@ pub fn count_filtered_flashcards(
 
     // Keywords filter (FTS5 subquery)
     if !filters.keywords.is_empty() {
-        let match_query = filters.keywords.join(" AND ");
+        let match_query = fts_query(&filters.keywords);
         query_parts.push("AND id IN (SELECT id FROM flashcards_fts WHERE flashcards_fts MATCH ?)".to_string());
         params.push(Box::new(match_query));
     }
@@ -225,7 +244,7 @@ pub fn get_filtered_random_flashcard(
 
     // Keywords filter (FTS5 subquery)
     if !filters.keywords.is_empty() {
-        let match_query = filters.keywords.join(" AND ");
+        let match_query = fts_query(&filters.keywords);
         query_parts.push("AND id IN (SELECT id FROM flashcards_fts WHERE flashcards_fts MATCH ?)".to_string());
         params.push(Box::new(match_query));
     }
@@ -634,6 +653,53 @@ mod tests {
 
         let count = count_filtered_flashcards(&pool, &filters).unwrap();
         assert_eq!(count, expected_count);
+    }
+
+    #[rstest]
+    #[case(&["scikit-learn"], 1)] // Hyphen
+    #[case(&["catégorie"], 1)] // Accent
+    #[case(&["categorie"], 1)] // Accents are optional
+    #[case(&["scikit-learn", "catégorie"], 1)] // Every keyword must match
+    #[case(&["scikit-learn", "absent"], 0)]
+    #[case(&["C++"], 1)] // Symbols
+    #[case(&["scik*"], 1)] // Prefix search
+    #[case(&["scik"], 0)] // No prefix search without the star
+    #[case(&["AND"], 0)] // FTS5 operator read as text
+    #[case(&["\"scikit"], 1)] // Unbalanced quote
+    fn test_keywords_with_special_characters(#[case] keywords: &[&str], #[case] expected: i64) {
+        let pool = setup_test_db();
+        insert_flashcard(&pool, Some("ML"), Some("Tools"), "<p>scikit-learn et la catégorie C++</p>", "<p>Oui</p>").unwrap();
+        insert_flashcard(&pool, Some("ML"), Some("Tools"), "<p>Autre question</p>", "<p>Non</p>").unwrap();
+        populate_fts_table(&pool).unwrap();
+
+        let filters = FilterCriteria {
+            keywords: keywords.iter().map(|k| (*k).to_string()).collect(),
+            categories: None,
+            subcategories: None,
+            include_images: true,
+        };
+
+        assert_eq!(count_filtered_flashcards(&pool, &filters).unwrap(), expected);
+        assert_eq!(get_filtered_random_flashcard(&pool, &[], &filters).unwrap().is_some(), expected > 0);
+    }
+
+    /// Keywords made only of symbols or quotes must not produce a query error.
+    #[rstest]
+    #[case("&")]
+    #[case("*")]
+    #[case("\"")]
+    #[case("--")]
+    #[case("(")]
+    fn test_symbol_only_keyword_is_not_an_error(#[case] keyword: &str) {
+        let pool = setup_test_data();
+        let filters = FilterCriteria {
+            keywords: vec![keyword.to_string()],
+            categories: None,
+            subcategories: None,
+            include_images: true,
+        };
+
+        assert_eq!(count_filtered_flashcards(&pool, &filters).unwrap(), 0);
     }
 
     // ========== Parametrized Tests for get_filtered_random_flashcard ==========

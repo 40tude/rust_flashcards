@@ -19,6 +19,9 @@ rusqlite = { version = "0.37", features = ["bundled"] }
 r2d2 = "0.8"
 r2d2_sqlite = "0.31"
 
+# Form Parsing
+form_urlencoded = "1.2"
+
 # Session Management
 tower-sessions = "0.13"
 

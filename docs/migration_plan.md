@@ -162,4 +162,3 @@ Without a card on file, Render suspends the free services for the rest of the mo
 2. Create and test the Docker image.
 3. Deploy `rust_deck`, then use it for a few days.
 4. Deploy `py_deck`, then remove Heroku.
-5. Fix the two filter bugs described in [analysis.md](analysis.md). They are independent of the migration.

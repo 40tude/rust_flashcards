@@ -94,14 +94,12 @@ The command line takes priority over environment variables. If `-d` is given wit
 cargo test
 ```
 
-All 178 tests passed on December 15, 2026, with Rust 1.100.1.
+All 197 tests passed on December 16, 2026, with Rust 1.100.1.
 
 ## Troubleshooting
 
 | Symptom | Solution |
 |---|---|
 | `os error 10013` at startup | The port is reserved by Windows. See [Change the port](#change-the-port). |
-| The browser only shows `Failed to count filtered cards` | A keyword contained an accent, a hyphen, or a symbol. Open `/reset_session` to recover. |
-| A category with `&` or an accent matches no cards | This is a known bug, described in [analysis.md](analysis.md). |
 | New cards do not appear | Rebuild the deck with `-r`. |
 | `target/` is missing from the project | Build output goes to the `target-dir` set in `.cargo/config.toml`, outside OneDrive. |

@@ -24,7 +24,10 @@ Question : Math - Geometry - What is a triangle?
 Answer : A polygon with three sides
 
 Question : Science - Physics - What is gravity?
-Answer : A fundamental force"#;
+Answer : A fundamental force
+
+Question : Cargo & Données - Tools - Which library?
+Answer : scikit-learn"#;
 
     std::fs::write(md_dir.path().join("test.md"), content).unwrap();
     markdown::load_markdown(&pool, md_dir.path().to_str().unwrap()).unwrap();
@@ -312,6 +315,30 @@ async fn test_keyword_filtering() {
 
     // Note: FTS search behavior depends on SQLite FTS5 tokenization
     // We just verify the page renders successfully with keyword filters applied
+}
+
+/// Tests that special characters in filters reach the database intact.
+#[tokio::test]
+async fn test_filters_with_special_characters() {
+    let server = setup_test_server().await;
+
+    // Form values are percent-encoded on the wire, as in a browser.
+    server
+        .post("/apply_filters")
+        .form(&[
+            ("keywords", "scikit-learn"),
+            ("categories", "Cargo & Données"),
+            ("all_subcategories", "on"),
+            ("all_images", "on"),
+        ])
+        .do_save_cookies()
+        .await;
+
+    let landing = server.get("/").await.text();
+    assert!(landing.contains("1 matching cards"), "unexpected page: {landing}");
+
+    let practice = server.get("/practice").await.text();
+    assert!(practice.contains("Which library?"), "unexpected page: {practice}");
 }
 
 /// Tests empty categories (images-only mode).

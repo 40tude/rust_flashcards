@@ -4,7 +4,7 @@ Date: December 15, 2026. Commit analyzed: `b5f916c`.
 
 ## Summary
 
-The project is healthy. It builds without changes on Rust 1.100.1, all 178 tests pass, and all three decks load and serve cards. The only obstacle to running it locally was port 8080, which Windows had reserved on the development machine. The project now uses port 3000 (see [getting_started.md](getting_started.md)).
+The project is healthy. It builds without changes on Rust 1.100.1, all tests pass, and all three decks load and serve cards. The only obstacle to running it locally was port 8080, which Windows had reserved on the development machine. The project now uses port 3000 (see [getting_started.md](getting_started.md)).
 
 The application is also easy to host: it is one binary of about 4.5 MB with no external database, and it used about 9 MB of memory when tested on Windows.
 
@@ -43,18 +43,16 @@ The application is also easy to host: it is one binary of about 4.5 MB with no e
 
 | Priority | Problem | Evidence |
 |---|---|---|
-| High | Keywords with an accent, a hyphen, or a symbol break the home page until the session is reset | `catégorie`, `scikit-learn`, and `C++` all return `Failed to count filtered cards` |
-| High | Categories with `&` or an accent match no cards | Filtering on `Cargo & Tooling` returns 0 cards |
 | Medium | Image links in `py_deck` still point to the old `static/deck/` directory | 14 distinct broken paths, including the book covers |
 | Low | Two book covers are neither committed nor used by any card | `clean_archi.webp` and `pragmatic_prog.webp` in `rust_deck` |
 | Low | `CLAUDE.md` is out of date | It lists options such as `--deck` and `--rebuild-deck`, which are now `--deck-id` and `--rebuild-deck-id` |
 | Low | Errors are returned with HTTP status 200 | Seen with the keyword error above |
 
-The first two problems have related causes:
-
-- `apply_filters` in `src/routes/landing.rs` decodes form data by replacing `+` with a space, and ignores sequences such as `%26`. A real URL decoder is needed, for example the `form_urlencoded` crate.
-- `src/db/queries.rs` passes keywords directly to SQLite FTS5, which treats hyphens and symbols as query syntax. Each keyword should be wrapped in double quotes, with any embedded double quote doubled.
-
-Both fixes are needed: decoding alone would not repair `scikit-learn`.
-
 None of these problems prevents a deployment.
+
+Two filter bugs found during the analysis have been fixed:
+
+- Keywords with an accent, a hyphen, or a symbol (`catégorie`, `scikit-learn`, `C++`) made the home page fail until the session was reset.
+- Subcategories with `&` or an accent, such as `Cargo & Tooling`, matched no cards. Categories were affected in the same way, but no current category has such a name.
+
+Search ignores symbols, so `C++` finds every card that contains the word `C`.

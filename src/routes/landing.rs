@@ -50,9 +50,9 @@ struct LandingTemplate {
 
 /// Form data from filter submission.
 ///
-/// Note: This struct is manually populated from raw form data in `apply_filters`
+/// Note: This struct is manually populated from raw form data in `parse_form`
 /// to avoid serde_urlencoded deserialization issues with repeated field names.
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct FilterForm {
     pub keywords: String,
     pub all_categories: Option<String>,
@@ -140,6 +140,29 @@ pub async fn landing(State(state): State<AppState>, session: Session) -> Result<
     Ok(Html(html))
 }
 
+/// Parses the URL-encoded body of the filter form.
+///
+/// Repeated `categories` and `subcategories` fields are collected in order.
+/// Unknown fields are ignored.
+fn parse_form(body: &str) -> FilterForm {
+    let mut form = FilterForm::default();
+
+    for (key, value) in form_urlencoded::parse(body.as_bytes()) {
+        let value = value.into_owned();
+        match key.as_ref() {
+            "keywords" => form.keywords = value,
+            "all_categories" => form.all_categories = Some(value),
+            "categories" => form.categories.push(value),
+            "all_subcategories" => form.all_subcategories = Some(value),
+            "subcategories" => form.subcategories.push(value),
+            "all_images" => form.all_images = Some(value),
+            _ => {}
+        }
+    }
+
+    form
+}
+
 /// Processes filter form submission and redirects to practice.
 ///
 /// Parses form data, saves filter state to session, and redirects to /practice.
@@ -148,38 +171,7 @@ pub async fn landing(State(state): State<AppState>, session: Session) -> Result<
 /// # Errors
 /// Returns error if session operation fails.
 pub async fn apply_filters(session: Session, body: String) -> Result<impl IntoResponse, String> {
-    // Manual parsing of form data to handle repeated field names (categories[], subcategories[])
-    // Standard serde_urlencoded has issues with untagged enums and repeated fields
-    let mut form = FilterForm {
-        keywords: String::new(),
-        all_categories: None,
-        categories: Vec::new(),
-        all_subcategories: None,
-        subcategories: Vec::new(),
-        all_images: None,
-    };
-
-    // Simple URL decoder: replaces '+' with space (sufficient for our form data)
-    let url_decode = |s: &str| s.replace('+', " ");
-
-    // Parse form body: split on '&' for pairs, then '=' for key/value
-    // Multiple values with same key are collected into Vec
-    for pair in body.split('&') {
-        if let Some((key, value)) = pair.split_once('=') {
-            let key = url_decode(key);
-            let value = url_decode(value);
-
-            match key.as_str() {
-                "keywords" => form.keywords = value,
-                "all_categories" => form.all_categories = Some(value),
-                "categories" => form.categories.push(value), // Collect multiple values
-                "all_subcategories" => form.all_subcategories = Some(value),
-                "subcategories" => form.subcategories.push(value), // Collect multiple values
-                "all_images" => form.all_images = Some(value),
-                _ => {} // Ignore unknown fields
-            }
-        }
-    }
+    let form = parse_form(&body);
     let mut session_data: SessionData = session.get("data").await.map_err(|e| format!("Session get error: {}", e))?.unwrap_or_default();
 
     // Parse keywords
@@ -274,55 +266,25 @@ mod tests {
         assert!(has_active_filters(&session));
     }
 
-    // ========== Tests for URL Decoding ==========
-
-    #[test]
-    fn test_url_decode_plus_to_space() {
-        let url_decode = |s: &str| s.replace('+', " ");
-        assert_eq!(url_decode("machine+learning"), "machine learning");
-        assert_eq!(url_decode("foo+bar+baz"), "foo bar baz");
-        assert_eq!(url_decode("no-spaces"), "no-spaces");
-    }
-
     // ========== Tests for Form Parsing Logic ==========
 
-    /// Helper to parse form body using the same logic as apply_filters
-    fn parse_form_body(body: &str) -> FilterForm {
-        let mut form = FilterForm {
-            keywords: String::new(),
-            all_categories: None,
-            categories: Vec::new(),
-            all_subcategories: None,
-            subcategories: Vec::new(),
-            all_images: None,
-        };
+    #[rstest]
+    #[case("Cargo+%26+Tooling", "Cargo & Tooling")] // Ampersand inside a value
+    #[case("donn%C3%A9es", "données")] // Multi-byte UTF-8
+    #[case("C%2B%2B", "C++")] // Literal plus signs
+    #[case("a%3Db", "a=b")] // Equals sign inside a value
+    fn test_parse_form_decodes_values(#[case] encoded: &str, #[case] expected: &str) {
+        let form = parse_form(&format!("keywords={encoded}&categories={encoded}&subcategories={encoded}"));
 
-        let url_decode = |s: &str| s.replace('+', " ");
-
-        for pair in body.split('&') {
-            if let Some((key, value)) = pair.split_once('=') {
-                let key = url_decode(key);
-                let value = url_decode(value);
-
-                match key.as_str() {
-                    "keywords" => form.keywords = value,
-                    "all_categories" => form.all_categories = Some(value),
-                    "categories" => form.categories.push(value),
-                    "all_subcategories" => form.all_subcategories = Some(value),
-                    "subcategories" => form.subcategories.push(value),
-                    "all_images" => form.all_images = Some(value),
-                    _ => {}
-                }
-            }
-        }
-
-        form
+        assert_eq!(form.keywords, expected);
+        assert_eq!(form.categories, vec![expected]);
+        assert_eq!(form.subcategories, vec![expected]);
     }
 
     #[test]
     fn test_parse_form_keywords() {
         let body = "keywords=machine+learning&all_categories=on&all_subcategories=on&all_images=on";
-        let form = parse_form_body(body);
+        let form = parse_form(body);
 
         assert_eq!(form.keywords, "machine learning");
         assert_eq!(form.all_categories, Some("on".to_string()));
@@ -333,7 +295,7 @@ mod tests {
     #[test]
     fn test_parse_form_specific_categories() {
         let body = "categories=Math&categories=Science&all_subcategories=on&all_images=on";
-        let form = parse_form_body(body);
+        let form = parse_form(body);
 
         assert_eq!(form.categories, vec!["Math", "Science"]);
         assert_eq!(form.all_categories, None); // Not checked
@@ -342,7 +304,7 @@ mod tests {
     #[test]
     fn test_parse_form_specific_subcategories() {
         let body = "all_categories=on&subcategories=Algebra&subcategories=Geometry&all_images=on";
-        let form = parse_form_body(body);
+        let form = parse_form(body);
 
         assert_eq!(form.subcategories, vec!["Algebra", "Geometry"]);
         assert_eq!(form.all_subcategories, None); // Not checked
@@ -351,7 +313,7 @@ mod tests {
     #[test]
     fn test_parse_form_images_excluded() {
         let body = "keywords=&all_categories=on&all_subcategories=on";
-        let form = parse_form_body(body);
+        let form = parse_form(body);
 
         assert_eq!(form.all_images, None); // Checkbox not checked
     }
@@ -359,7 +321,7 @@ mod tests {
     #[test]
     fn test_parse_form_empty_categories_images_only() {
         let body = "all_subcategories=on&all_images=on";
-        let form = parse_form_body(body);
+        let form = parse_form(body);
 
         // No categories selected (images-only mode)
         assert!(form.categories.is_empty());
