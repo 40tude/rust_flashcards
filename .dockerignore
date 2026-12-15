@@ -1,0 +1,8 @@
+.git
+.env
+.cargo
+*.db
+assets
+flashcards_staging
+target
+tests

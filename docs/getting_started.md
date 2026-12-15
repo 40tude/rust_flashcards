@@ -8,7 +8,7 @@ This guide gets the application running on a Windows 11 machine. All commands ar
 - The MSVC C++ build tools, because SQLite is compiled from source.
 - Internet access in the browser. Bootstrap and MathJax are loaded from CDNs.
 
-No database, Node.js, or Docker installation is needed.
+No database or Node.js installation is needed. Docker is only needed to [run the application in a container](#run-in-a-docker-container).
 
 ## Run a deck
 
@@ -96,6 +96,45 @@ cargo test
 
 All 197 tests passed on December 16, 2026, with Rust 1.100.1.
 
+## Run in a Docker container
+
+This checks that the application works as it will on a hosting platform: compiled for Linux, with the databases built into the image. It is not needed for everyday development.
+
+Docker Desktop must be running. A Rust toolchain is not required.
+
+1. Build the image. The first build takes about two minutes. Later builds are faster if the Rust code has not changed.
+
+   ```powershell
+   docker build -t rust-flashcards .
+   ```
+
+2. Start a container with the deck of your choice:
+
+   ```powershell
+   docker run --rm --init --name flashcards -p 127.0.0.1:3000:8080 -e PORT=8080 -e DECK_ID=rust_deck -e DECK_DISPLAY_NAME="My Rust Deck" rust-flashcards
+   ```
+
+3. Open http://localhost:3000. The page must show 111 cards for `rust_deck`.
+
+4. Press Ctrl+C to stop the container, or run `docker stop flashcards` in another terminal.
+
+The image contains all the decks. To try another one, change `DECK_ID` and start a new container. There is no need to rebuild the image.
+
+| Option | Purpose |
+|---|---|
+| `--rm` | Deletes the container when it stops |
+| `--init` | Lets Ctrl+C stop the application |
+| `-p 127.0.0.1:3000:8080` | Makes port 8080 of the container available on port 3000, from this computer only |
+| `--cpus 0.1 --memory 512m` | Optional. Simulates a small free server |
+
+After you edit cards or code, build the image again. Cards are read during the build, so restarting the container is not enough.
+
+To delete the image:
+
+```powershell
+docker rmi rust-flashcards
+```
+
 ## Troubleshooting
 
 | Symptom | Solution |
@@ -103,3 +142,5 @@ All 197 tests passed on December 16, 2026, with Rust 1.100.1.
 | `os error 10013` at startup | The port is reserved by Windows. See [Change the port](#change-the-port). |
 | New cards do not appear | Rebuild the deck with `-r`. |
 | `target/` is missing from the project | Build output goes to the `target-dir` set in `.cargo/config.toml`, outside OneDrive. |
+| `port is already allocated` when starting a container | Another program or container uses port 3000. Stop it, or replace 3000 in the `-p` option. |
+| `failed to connect to the docker API` | Docker Desktop is not running. Start it and try again. |

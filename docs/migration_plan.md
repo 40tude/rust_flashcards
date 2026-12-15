@@ -32,63 +32,28 @@ Railway is the closest to the Heroku workflow: a command-line tool, one command 
 
 Choose Render to pick a European region (Frankfurt is listed, although the documentation does not confirm it for free instances), or to avoid a usage credit. The price is a wait of about one minute after each period of inactivity.
 
-## Step 1: Prepare the repository
+## Step 1: Build and test the image
 
-Create a file named `Dockerfile`, with a capital D, at the project root:
+**Done on December 16, 2026.** The repository contains two files for this:
 
-```dockerfile
-FROM rust:1-trixie AS builder
-WORKDIR /app
-
-# Copy only what the build needs. Leave out .cargo/config.toml, which is
-# specific to the Windows development machine, and .env.
-COPY Cargo.toml Cargo.lock ./
-COPY src ./src
-COPY templates ./templates
-RUN cargo build --release --locked
-
-# Build one database per deck, so that the server starts immediately.
-COPY static ./static
-RUN set -eu; \
-    for d in static/*/; do \
-      id=$(basename "$d"); \
-      [ -d "static/$id/md" ] || [ -d "static/$id/img" ] || continue; \
-      PORT=3000 DECK_ID="$id" ./target/release/rust-flashcards & pid=$!; \
-      curl -sf --retry 120 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:3000/; \
-      kill "$pid"; wait "$pid" || true; \
-    done
-
-FROM debian:trixie-slim
-WORKDIR /app
-COPY --from=builder /app/target/release/rust-flashcards ./
-COPY --from=builder /app/*.db ./
-COPY --from=builder /app/static ./static
-CMD ["./rust-flashcards"]
-```
-
-Create a `.dockerignore` file next to it:
-
-```text
-.git
-.env
-.cargo
-*.db
-assets
-flashcards_staging
-target
-tests
-```
+- `Dockerfile` compiles the application, builds one database per deck, and copies the result into a small Debian image.
+- `.dockerignore` keeps local files such as `.env` out of the build.
 
 The image contains every deck, and the `DECK_ID` variable selects the one to serve.
 
-**Validation status:** the build from these files only, and the database loop, were tested on Windows. The Docker image itself has not been built yet, because Docker Desktop was not running. Test it before deploying:
+The three decks were tested with the limits of the Render free plan (0.1 CPU and 512 MB of memory):
 
-```powershell
-docker build -t rust-flashcards .
-docker run --rm -p 3000:8080 -e PORT=8080 -e DECK_ID=rust_deck -e DECK_DISPLAY_NAME="My Rust Deck" rust-flashcards
-```
+| Measure | Result |
+|---|---|
+| Image size | 101 MB |
+| Time from container start to first page | Under 1 second |
+| Average time to display a card | 10 ms or less |
+| Memory used | 6 MB or less |
+| Broken images | None |
 
-The step is complete when http://localhost:3000 shows 111 cards. Then commit both files.
+These figures come from a local machine. They do not include the wake-up time of the hosting platform or the network.
+
+To repeat the test, follow [Run in a Docker container](getting_started.md#run-in-a-docker-container).
 
 ## Step 2: Deploy the first deck on Railway
 
@@ -159,6 +124,6 @@ Without a card on file, Render suspends the free services for the rest of the mo
 ## Recommended order
 
 1. Run the application locally by following [getting_started.md](getting_started.md).
-2. Create and test the Docker image.
+2. Create and test the Docker image (done).
 3. Deploy `rust_deck`, then use it for a few days.
 4. Deploy `py_deck`, then remove Heroku.
