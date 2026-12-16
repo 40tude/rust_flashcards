@@ -2,7 +2,13 @@
 
 Prices and limits were read on the providers' official pages on December 15, 2026. Free plans change often, so check them again before creating an account.
 
-## Recommendation
+## Decision
+
+**Render was chosen on December 16, 2026**, and `rust_deck` is online at https://rust-deck.onrender.com. Creating the account required no payment card, and the Frankfurt region is available with the free plan. Follow [render.md](render.md) to deploy or update a deck.
+
+The rest of this document records the comparison made before the decision. The Railway steps were not tested, and are kept as an alternative.
+
+## Initial recommendation
 
 Use **Railway**, and keep **Render** as the fallback. Both can build the same `Dockerfile`, so changing provider later means recreating the services, not changing the application.
 
@@ -112,18 +118,8 @@ git remote remove rust-deck
 
 Delete `Procfile` and `.slugignore`, then update the deployment sections of `README.md` and `CLAUDE.md`.
 
-## Fallback: Render
+## Remaining steps
 
-1. Complete step 1, then push to GitHub.
-2. On https://render.com, create a web service from the repository. Choose the Docker runtime, the free instance type, and the Frankfurt region if it is offered.
-3. Set `DECK_ID` and `DECK_DISPLAY_NAME`. Do not set `PORT`: Render provides it, and the application reads it.
-4. Repeat for each deck. The 750 free hours are shared by all services, but sleeping services do not use any.
-
-Without a card on file, Render suspends the free services for the rest of the month if the traffic allowance is exceeded.
-
-## Recommended order
-
-1. Run the application locally by following [getting_started.md](getting_started.md).
-2. Create and test the Docker image (done).
-3. Deploy `rust_deck`, then use it for a few days.
-4. Deploy `py_deck`, then remove Heroku.
+1. Use `rust_deck` online for a few days.
+2. Deploy `py_deck` by following [render.md](render.md#deploy-another-deck).
+3. Remove Heroku, as described in step 5.
