@@ -2,7 +2,7 @@ use anyhow::{Context, Result};
 use rusqlite::{params, OptionalExtension};
 
 use super::connection::DbPool;
-use super::models::Flashcard;
+use super::models::{Flashcard, IMAGE_QUESTION_HTML};
 
 /// Insert a flashcard into the database
 ///
@@ -209,7 +209,8 @@ pub fn count_filtered_flashcards(
 
     // Image filter
     if !filters.include_images {
-        query_parts.push("AND question_html != '<h3>Question:</h3>'".to_string());
+        query_parts.push("AND question_html != ?".to_string());
+        params.push(Box::new(IMAGE_QUESTION_HTML));
     }
 
     let query = query_parts.join(" ");
@@ -276,7 +277,8 @@ pub fn get_filtered_random_flashcard(
 
     // Image filter
     if !filters.include_images {
-        query_parts.push("AND question_html != '<h3>Question:</h3>'".to_string());
+        query_parts.push("AND question_html != ?".to_string());
+        params.push(Box::new(IMAGE_QUESTION_HTML));
     }
 
     // Exclude seen cards
@@ -442,7 +444,7 @@ mod tests {
             &pool,
             None,
             None,
-            "<h3>Question:</h3>",
+            IMAGE_QUESTION_HTML,
             "<h3>Answer:</h3><img src='/static/deck/img/diagram.png'>",
         )
         .unwrap();
@@ -451,7 +453,7 @@ mod tests {
             &pool,
             None,
             None,
-            "<h3>Question:</h3>",
+            IMAGE_QUESTION_HTML,
             "<h3>Answer:</h3><img src='/static/deck/img/chart.webp'>",
         )
         .unwrap();
@@ -820,7 +822,7 @@ mod tests {
 
         // Should be image-only card (no category)
         assert!(card.category.is_none());
-        assert_eq!(card.question_html, "<h3>Question:</h3>");
+        assert_eq!(card.question_html, IMAGE_QUESTION_HTML);
     }
 
     // ========== Property-Based Tests ==========

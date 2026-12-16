@@ -15,7 +15,7 @@ use axum::{
 use axum_test::{TestResponse, TestServer, TestServerConfig};
 use rust_flashcards::{
     config::Config,
-    content::markdown,
+    content::{images, markdown},
     db::queries,
     routes::{self, AppState},
 };
@@ -44,6 +44,9 @@ const QUESTIONS: [&str; 4] = [
     "Which library?",
 ];
 
+/// File name of the image-only card.
+const IMAGE: &str = "diagram.png";
+
 /// Form fields that select every card.
 const ALL_CARDS: &[(&str, &str)] = &[
     ("all_categories", "on"),
@@ -54,10 +57,32 @@ const ALL_CARDS: &[(&str, &str)] = &[
 /// Creates a test server that loads [`CARDS`] and keeps the session cookie.
 fn setup_test_server() -> TestServer {
     let (pool, _temp_dir) = common::create_test_pool().unwrap();
+    load_cards(&pool);
+    start_server(pool)
+}
 
+/// Creates a test server that loads [`CARDS`] and the image-only card [`IMAGE`].
+fn setup_server_with_image() -> TestServer {
+    let (pool, _temp_dir) = common::create_test_pool().unwrap();
+    load_cards(&pool);
+
+    let deck_dir = tempfile::TempDir::new().unwrap();
+    let img_dir = deck_dir.path().join("img");
+    std::fs::create_dir(&img_dir).unwrap();
+    std::fs::write(img_dir.join(IMAGE), "").unwrap();
+    images::load_images(&pool, img_dir.to_str().unwrap()).unwrap();
+
+    start_server(pool)
+}
+
+fn load_cards(pool: &common::DbPool) {
     let md_dir = tempfile::TempDir::new().unwrap();
     std::fs::write(md_dir.path().join("test.md"), CARDS).unwrap();
-    markdown::load_markdown(&pool, md_dir.path().to_str().unwrap()).unwrap();
+    markdown::load_markdown(pool, md_dir.path().to_str().unwrap()).unwrap();
+}
+
+/// Starts a server for the cards already in the database.
+fn start_server(pool: common::DbPool) -> TestServer {
     queries::populate_fts_table(&pool).unwrap();
 
     let config = Config {
@@ -360,4 +385,41 @@ async fn test_no_matching_cards() {
         &html,
         "No cards match your filters. Please adjust your selection.",
     );
+}
+
+/// Tests that clearing "All images" hides image-only cards.
+#[tokio::test]
+async fn test_images_excluded() {
+    let server = setup_server_with_image();
+    assert_contains(&load_page(&server, "/").await, "5 total cards");
+    apply_filters(
+        &server,
+        &[("all_categories", "on"), ("all_subcategories", "on")],
+        "/practice",
+    )
+    .await;
+
+    assert_contains(&load_page(&server, "/").await, "4 matching cards");
+
+    // One full round shows every matching card.
+    for _ in 0..QUESTIONS.len() {
+        let html = load_page(&server, "/practice").await;
+        displayed_question(&html);
+        assert!(!html.contains(IMAGE), "image card displayed: {html}");
+    }
+}
+
+/// Tests that selecting no category shows only image-only cards.
+#[tokio::test]
+async fn test_images_only_mode() {
+    let server = setup_server_with_image();
+    apply_filters(
+        &server,
+        &[("all_subcategories", "on"), ("all_images", "on")],
+        "/practice",
+    )
+    .await;
+
+    assert_contains(&load_page(&server, "/").await, "1 matching cards");
+    assert_contains(&load_page(&server, "/practice").await, IMAGE);
 }

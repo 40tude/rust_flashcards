@@ -1,6 +1,12 @@
 // Rust guideline compliant 2024-01
 use serde::{Deserialize, Serialize};
 
+/// Question HTML of image-only cards, as stored in the database.
+///
+/// The image filter looks for this exact text. If it changes, existing
+/// databases must be rebuilt, or the filter will not recognize their images.
+pub const IMAGE_QUESTION_HTML: &str = "<h3>Question:</h3>\n";
+
 /// Flashcard data model.
 ///
 /// Represents a single flashcard with question, answer, and optional categorization.

@@ -3,6 +3,7 @@ use std::path::Path;
 use walkdir::WalkDir;
 
 use crate::db::connection::DbPool;
+use crate::db::models::IMAGE_QUESTION_HTML;
 use crate::db::queries;
 
 pub fn load_images(pool: &DbPool, png_dir: &str) -> Result<()> {
@@ -59,9 +60,6 @@ fn process_image_file(pool: &DbPool, path: &Path, base_dir: &str) -> Result<()> 
         .and_then(|n| n.to_str())
         .unwrap_or("deck");
 
-    // Question is empty (just the header as HTML)
-    let question_html = "<h3>Question:</h3>\n".to_string();
-
     // Answer contains the image with deck-aware path, Bootstrap class, centered
     let answer_html = format!(
         "<h3>Answer:</h3>\n<p align=\"center\"><img src='/static/{}/img/{}' class='img-fluid'></p>",
@@ -69,7 +67,7 @@ fn process_image_file(pool: &DbPool, path: &Path, base_dir: &str) -> Result<()> 
     );
 
     // Insert into database - Images: category and subcategory = None
-    queries::insert_flashcard(pool, None, None, &question_html, &answer_html)?;
+    queries::insert_flashcard(pool, None, None, IMAGE_QUESTION_HTML, &answer_html)?;
 
     Ok(())
 }

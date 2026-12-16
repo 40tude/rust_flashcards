@@ -94,7 +94,7 @@ The command line takes priority over environment variables. If `-d` is given wit
 cargo test
 ```
 
-All 197 tests passed on December 16, 2026, with Rust 1.100.1.
+All tests passed on December 16, 2026, with Rust 1.100.1.
 
 ## Run in a Docker container
 

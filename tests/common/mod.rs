@@ -8,6 +8,7 @@ use anyhow::Result;
 use r2d2::Pool;
 use r2d2_sqlite::SqliteConnectionManager;
 use rusqlite::Connection;
+use rust_flashcards::db::models::IMAGE_QUESTION_HTML;
 use tempfile::TempDir;
 
 pub mod fixtures;
@@ -139,7 +140,7 @@ impl TestCard {
     pub fn image_only(mut self, img_path: &str) -> Self {
         self.category = None;
         self.subcategory = None;
-        self.question_html = "<h3>Question:</h3>".to_string();
+        self.question_html = IMAGE_QUESTION_HTML.to_string();
         self.answer_html = format!(
             r#"<div class="text-center"><img src="{}" class="img-fluid rounded shadow-sm" style="max-height: 70vh; width: auto;"></div>"#,
             img_path

@@ -6,7 +6,10 @@ use axum::{
 };
 use tower_sessions::Session;
 
-use crate::db::{models::FilterCriteria, queries};
+use crate::db::{
+    models::{FilterCriteria, IMAGE_QUESTION_HTML},
+    queries,
+};
 use crate::routes::AppState;
 use crate::session::SessionData;
 
@@ -15,7 +18,7 @@ use crate::session::SessionData;
 /// PNG-only cards have minimal question HTML from image loading.
 /// These cards display answer immediately without hide/reveal logic.
 fn is_png_only_card(question_html: &str) -> bool {
-    question_html.trim() == "<h3>Question:</h3>"
+    question_html == IMAGE_QUESTION_HTML
 }
 
 /// Template for practice session flashcard display.
