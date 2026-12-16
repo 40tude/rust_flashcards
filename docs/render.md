@@ -1,6 +1,6 @@
 # Deploy on Render
 
-This guide puts one deck online with the free plan of [Render](https://render.com). Render builds the `Dockerfile` of the repository each time `main` changes on GitHub.
+This guide puts one deck online with the free plan of [Render](https://render.com). Render builds the `Dockerfile` of the repository each time `main` changes on GitHub and the tests pass.
 
 Each deck needs its own service. The same image serves all the decks, and the `DECK_ID` variable selects the one to show.
 
@@ -39,6 +39,17 @@ On Render, a **service** is one running application, with its own address. A **p
 5. Start the deployment, and follow the build in the logs.
 
 The region cannot be changed later. To move a service, create a new one.
+
+## Deploy only if the tests pass
+
+At each push to `main`, GitHub runs the tests described in `.github/workflows/ci.yml`. Render does not wait for them by default, so change this setting for each service:
+
+1. Open the service in the Render dashboard, then select **Settings**.
+2. Set **Auto-Deploy** to **After CI Checks Pass**.
+
+If a test fails, Render does not deploy, and the previous version stays online. To see the results, open the **Actions** tab of the repository on GitHub.
+
+With this setting, Render also does not deploy when it finds no test result for a commit. If you remove the workflow, set **Auto-Deploy** back to **On Commit**.
 
 ## Check the result
 
@@ -85,9 +96,11 @@ Add a service to the existing project. Do not create a new project.
 
    <img src="assets/py_deck_env.webp" alt="Environment variables of the py_deck service in the Render form" width="700"/>
 
+4. Set [Auto-Deploy](#deploy-only-if-the-tests-pass) for the new service.
+
 ## Update a deck
 
-Push to `main`. Render builds and deploys the new version, including new cards. Every service connected to the repository is rebuilt.
+Push to `main`. If the tests pass, Render builds and deploys the new version, including new cards. Every service connected to the repository is rebuilt.
 
 ## Limits of the free plan
 

@@ -163,7 +163,7 @@ Two decks are online:
 
 The first visit after a period of inactivity takes about one minute, because the free plan puts the application to sleep.
 
-The application is hosted on [Render](https://render.com), which builds the `Dockerfile` each time `main` changes on GitHub. Each deck has its own service, configured with two environment variables:
+The application is hosted on [Render](https://render.com), which builds the `Dockerfile` each time `main` changes on GitHub and the tests pass. Each deck has its own service, configured with two environment variables:
 
 | Variable | Example |
 |---|---|
