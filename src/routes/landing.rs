@@ -79,7 +79,7 @@ pub async fn landing(State(state): State<AppState>, session: Session) -> Result<
     session.insert("data", &session_data).await.map_err(|e| format!("Session insert error: {}", e))?;
 
     // Query available categories
-    let all_categories = queries::get_distinct_categories(&pool).map_err(|e| format!("Failed to get categories: {}", e))?;
+    let all_categories = queries::get_distinct_categories(pool).map_err(|e| format!("Failed to get categories: {}", e))?;
 
     // Build category items with selection state
     let all_categories_checked = session_data.filter_categories.is_none();
@@ -93,7 +93,7 @@ pub async fn landing(State(state): State<AppState>, session: Session) -> Result<
 
     // ALWAYS render ALL subcategories regardless of category filter
     // JavaScript will handle client-side filtering for visibility
-    let all_subcategories_list = queries::get_distinct_subcategories(&pool, None).map_err(|e| format!("Failed to get subcategories: {}", e))?;
+    let all_subcategories_list = queries::get_distinct_subcategories(pool, None).map_err(|e| format!("Failed to get subcategories: {}", e))?;
 
     // Build subcategory items with selection state and parent category
     let all_subcategories_checked = session_data.filter_subcategories.is_none();
@@ -106,7 +106,7 @@ pub async fn landing(State(state): State<AppState>, session: Session) -> Result<
         })
         .collect();
 
-    let total_count = queries::get_total_count(&pool).map_err(|e| format!("Failed to get total count: {}", e))?;
+    let total_count = queries::get_total_count(pool).map_err(|e| format!("Failed to get total count: {}", e))?;
 
     // Count filtered cards if filters active
     let filtered_count = if has_active_filters(&session_data) {
@@ -116,7 +116,7 @@ pub async fn landing(State(state): State<AppState>, session: Session) -> Result<
             subcategories: session_data.filter_subcategories.clone(),
             include_images: session_data.filter_include_images,
         };
-        let count = queries::count_filtered_flashcards(&pool, &criteria).map_err(|e| format!("Failed to count filtered cards: {}", e))?;
+        let count = queries::count_filtered_flashcards(pool, &criteria).map_err(|e| format!("Failed to count filtered cards: {}", e))?;
         Some(count)
     } else {
         None
@@ -232,37 +232,52 @@ mod tests {
 
     #[test]
     fn test_has_active_filters_with_keywords() {
-        let mut session = SessionData::default();
-        session.filter_keywords = vec!["rust".to_string()];
+        let session = SessionData {
+            filter_keywords: vec!["rust".to_string()],
+            ..Default::default()
+        };
+
         assert!(has_active_filters(&session));
     }
 
     #[test]
     fn test_has_active_filters_with_categories() {
-        let mut session = SessionData::default();
-        session.filter_categories = Some(vec!["Programming".to_string()]);
+        let session = SessionData {
+            filter_categories: Some(vec!["Programming".to_string()]),
+            ..Default::default()
+        };
+
         assert!(has_active_filters(&session));
     }
 
     #[test]
     fn test_has_active_filters_with_subcategories() {
-        let mut session = SessionData::default();
-        session.filter_subcategories = Some(vec!["Rust".to_string()]);
+        let session = SessionData {
+            filter_subcategories: Some(vec!["Rust".to_string()]),
+            ..Default::default()
+        };
+
         assert!(has_active_filters(&session));
     }
 
     #[test]
     fn test_has_active_filters_images_excluded() {
-        let mut session = SessionData::default();
-        session.filter_include_images = false;
+        let session = SessionData {
+            filter_include_images: false,
+            ..Default::default()
+        };
+
         assert!(has_active_filters(&session));
     }
 
     #[test]
     fn test_has_active_filters_empty_categories_list() {
-        let mut session = SessionData::default();
-        // Empty categories = images-only mode
-        session.filter_categories = Some(vec![]);
+        let session = SessionData {
+            // Empty categories = images-only mode
+            filter_categories: Some(vec![]),
+            ..Default::default()
+        };
+
         assert!(has_active_filters(&session));
     }
 

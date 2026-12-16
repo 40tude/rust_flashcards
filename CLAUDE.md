@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Important Notes
 
 - When modifying Rust code, always use the `ms-rust` skill first (mandatory)
-- A push to `main` on GitHub redeploys every online deck if the tests pass (see [Deployment](#deployment))
+- A push to `main` on GitHub redeploys every online deck if the tests and Clippy pass (see [Deployment](#deployment))
 
 ## Project Overview
 
@@ -55,6 +55,9 @@ cargo test --test 'integration_*'           # Integration tests only
 cargo test proptests                        # Property-based tests only
 cargo test -- --nocapture --test-threads=1  # Sequential, with output
 
+# Clippy, as in the CI: any warning is an error
+cargo clippy --all-targets -- -D warnings
+
 # More cases for the property-based tests
 $env:PROPTEST_CASES='1000'; cargo test proptests
 ```
@@ -68,7 +71,7 @@ $env:PROPTEST_CASES='1000'; cargo test proptests
 
 - **Host:** Render, free plan. Each deck is a separate web service built from the `Dockerfile`.
 - **Online:** `rust_deck` at https://rust-deck.onrender.com and `py_deck` at https://py-deck.onrender.com
-- **Deploy:** push `main` to GitHub. GitHub Actions runs the tests (`.github/workflows/ci.yml`). If they pass, Render rebuilds every connected service.
+- **Deploy:** push `main` to GitHub. GitHub Actions runs the tests and Clippy (`.github/workflows/ci.yml`). If both pass, Render rebuilds every connected service.
 - **Do not remove the workflow** without changing the Auto-Deploy setting of each service: Render deploys nothing if it finds no test result.
 - **Configuration:** `DECK_ID` and `DECK_DISPLAY_NAME` are set on each service. Render sets `PORT`.
 - **Image:** it contains every deck, with databases built in advance. `.dockerignore` lists the files left out of the build.

@@ -31,7 +31,6 @@ pub struct SessionData {
     pub error_message: Option<String>,
 }
 
-
 impl Default for SessionData {
     /// Returns session with filter defaults.
     ///
@@ -81,14 +80,16 @@ mod tests {
 
     #[test]
     fn test_serialization_roundtrip() {
-        let mut session = SessionData::default();
-        session.seen_ids = vec![1, 2, 3];
-        session.filter_keywords = vec!["rust".to_string(), "async".to_string()];
-        session.filter_categories = Some(vec!["Programming".to_string()]);
-        session.filter_subcategories = Some(vec!["Rust".to_string()]);
-        session.filter_include_images = false;
-        session.filtered_card_count = Some(42);
-        session.error_message = Some("Test error".to_string());
+        let session = SessionData {
+            seen_ids: vec![1, 2, 3],
+            filter_keywords: vec!["rust".to_string(), "async".to_string()],
+            filter_categories: Some(vec!["Programming".to_string()]),
+            filter_subcategories: Some(vec!["Rust".to_string()]),
+            filter_include_images: false,
+            filtered_card_count: Some(42),
+            error_message: Some("Test error".to_string()),
+            ..Default::default()
+        };
 
         // Serialize to JSON
         let json = serde_json::to_string(&session).unwrap();
@@ -117,9 +118,11 @@ mod tests {
 
     #[test]
     fn test_clone_trait() {
-        let mut session = SessionData::default();
-        session.seen_ids = vec![1, 2, 3];
-        session.filter_keywords = vec!["test".to_string()];
+        let session = SessionData {
+            seen_ids: vec![1, 2, 3],
+            filter_keywords: vec!["test".to_string()],
+            ..Default::default()
+        };
 
         let cloned = session.clone();
 
@@ -130,16 +133,17 @@ mod tests {
 
     #[test]
     fn test_filter_state_persistence() {
-        let mut session = SessionData::default();
+        let session = SessionData {
+            // Simulate user setting filters
+            filter_keywords: vec!["machine learning".to_string()],
+            filter_categories: Some(vec!["Science".to_string()]),
+            filter_subcategories: Some(vec!["AI".to_string()]),
+            filter_include_images: false,
 
-        // Simulate user setting filters
-        session.filter_keywords = vec!["machine learning".to_string()];
-        session.filter_categories = Some(vec!["Science".to_string()]);
-        session.filter_subcategories = Some(vec!["AI".to_string()]);
-        session.filter_include_images = false;
-
-        // Simulate caching filter count
-        session.filtered_card_count = Some(15);
+            // Simulate caching filter count
+            filtered_card_count: Some(15),
+            ..Default::default()
+        };
 
         // Verify filter state is maintained
         assert_eq!(
@@ -193,11 +197,12 @@ mod tests {
 
     #[test]
     fn test_empty_categories_filter() {
-        let mut session = SessionData::default();
-
-        // Empty categories means "images only" mode
-        session.filter_categories = Some(vec![]);
-        session.filter_subcategories = None;
+        let session = SessionData {
+            // Empty categories means "images only" mode
+            filter_categories: Some(vec![]),
+            filter_subcategories: None,
+            ..Default::default()
+        };
 
         assert_eq!(session.filter_categories, Some(vec![]));
         assert_eq!(session.filter_subcategories, None);

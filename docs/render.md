@@ -42,14 +42,14 @@ The region cannot be changed later. To move a service, create a new one.
 
 ## Deploy only if the tests pass
 
-At each push to `main`, GitHub runs the tests described in `.github/workflows/ci.yml`. Render does not wait for them by default, so change this setting for each service:
+At each push to `main`, GitHub runs the tests and checks the code with Clippy, as described in `.github/workflows/ci.yml`. Render does not wait for the results by default, so change this setting for each service:
 
 1. Open the service in the Render dashboard, then select **Settings**.
 2. Set **Auto-Deploy** to **After CI Checks Pass**, then select **Save changes**.
 
    <img src="assets/ci_cd.webp" alt="Auto-Deploy setting in Render, set to After CI Checks Pass, with the Save changes button" width="700"/>
 
-If a test fails, Render does not deploy, and the previous version stays online. To see the results, open the **Actions** tab of the repository on GitHub.
+If a test fails or Clippy reports a warning, Render does not deploy, and the previous version stays online. To see the results, open the **Actions** tab of the repository on GitHub.
 
 With this setting, Render also does not deploy when it finds no test result for a commit. If you remove the workflow, set **Auto-Deploy** back to **On Commit**.
 

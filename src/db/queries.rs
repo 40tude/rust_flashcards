@@ -199,13 +199,13 @@ pub fn count_filtered_flashcards(
     }
 
     // Subcategory filter
-    if let Some(ref subcats) = filters.subcategories {
-        if !subcats.is_empty() {
-            let placeholders = subcats.iter().map(|_| "?").collect::<Vec<_>>().join(",");
-            query_parts.push(format!("AND subcategory IN ({})", placeholders));
-            for subcat in subcats {
-                params.push(Box::new(subcat.clone()));
-            }
+    if let Some(ref subcats) = filters.subcategories
+        && !subcats.is_empty()
+    {
+        let placeholders = subcats.iter().map(|_| "?").collect::<Vec<_>>().join(",");
+        query_parts.push(format!("AND subcategory IN ({})", placeholders));
+        for subcat in subcats {
+            params.push(Box::new(subcat.clone()));
         }
     }
 
@@ -269,13 +269,13 @@ pub fn get_filtered_random_flashcard(
     }
 
     // Subcategory filter
-    if let Some(ref subcats) = filters.subcategories {
-        if !subcats.is_empty() {
-            let placeholders = subcats.iter().map(|_| "?").collect::<Vec<_>>().join(",");
-            query_parts.push(format!("AND subcategory IN ({})", placeholders));
-            for subcat in subcats {
-                params.push(Box::new(subcat.clone()));
-            }
+    if let Some(ref subcats) = filters.subcategories
+        && !subcats.is_empty()
+    {
+        let placeholders = subcats.iter().map(|_| "?").collect::<Vec<_>>().join(",");
+        query_parts.push(format!("AND subcategory IN ({})", placeholders));
+        for subcat in subcats {
+            params.push(Box::new(subcat.clone()));
         }
     }
 

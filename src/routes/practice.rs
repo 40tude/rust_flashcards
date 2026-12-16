@@ -65,7 +65,7 @@ pub async fn practice(
     let nb_cards = if let Some(cached) = session_data.filtered_card_count {
         cached
     } else {
-        let count = queries::count_filtered_flashcards(&pool, &criteria)
+        let count = queries::count_filtered_flashcards(pool, &criteria)
             .map_err(|e| format!("Failed to count cards: {}", e))?;
         session_data.filtered_card_count = Some(count);
         count
@@ -88,7 +88,7 @@ pub async fn practice(
     }
 
     // Get random filtered flashcard
-    let card = queries::get_filtered_random_flashcard(&pool, &session_data.seen_ids, &criteria)
+    let card = queries::get_filtered_random_flashcard(pool, &session_data.seen_ids, &criteria)
         .map_err(|e| format!("Failed to get flashcard: {}", e))?
         .ok_or_else(|| "No cards available".to_string())?;
 

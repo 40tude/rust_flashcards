@@ -43,9 +43,9 @@ impl Config {
 
         // For display name: if deck_id came from CLI, ignore env vars and default to deck_id
         // This ensures --deck-id test_42 shows "test_42", not env DECK_DISPLAY_NAME
-        let deck_display_name = if cli_deck_name.is_some() {
+        let deck_display_name = if let Some(name) = cli_deck_name {
             // Explicit CLI display name provided
-            cli_deck_name.unwrap()
+            name
         } else if cli_deck.is_some() {
             // CLI deck_id provided but no display name → use deck_id
             deck_id.clone()

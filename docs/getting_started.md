@@ -4,7 +4,7 @@ This guide gets the application running on a Windows 11 machine. All commands ar
 
 ## Prerequisites
 
-- A Rust toolchain, version 1.85 or later (the project uses edition 2024). Check it with `rustc --version`.
+- A Rust toolchain, version 1.88 or later (the project uses edition 2024 and `if let` chains). Check it with `rustc --version`.
 - The MSVC C++ build tools, because SQLite is compiled from source.
 - Internet access in the browser. Bootstrap and MathJax are loaded from CDNs.
 

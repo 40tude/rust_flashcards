@@ -27,3 +27,22 @@ jobs:
 
       - name: Run the tests
         run: cargo +stable test --locked
+
+  clippy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Fixed on purpose: new versions of Clippy add checks that could block
+      # deployments without any change in the code. Update it when convenient.
+      CLIPPY_RUST_VERSION: "1.100.1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust and Clippy
+        run: rustup toolchain install "$CLIPPY_RUST_VERSION" --profile minimal --component clippy
+
+      - name: Remove the local Cargo configuration
+        run: rm .cargo/config.toml
+
+      - name: Check the code with Clippy
+        run: cargo +"$CLIPPY_RUST_VERSION" clippy --locked --all-targets -- -D warnings
