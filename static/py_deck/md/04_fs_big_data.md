@@ -173,11 +173,6 @@ Answer  :
 
 Spark delays the execution of transformations until an action is called
 
-Question : Big Data - Introduction to Spark - What is one of the challenges of debugging PySpark?
-Answer  :
-
-Lazy evaluation can be difficult to debug + Debugging distributed systems is hard + Debugging mixed languages is hard
-
 
 <!--
 ############################################################
@@ -268,65 +263,6 @@ Answer  :
 
 <!-- Question : SPARK - What is a DataFrame in Spark?
 Answer  : A distributed collection of data grouped into named columns. A DataFrame is equivalent to a relational table in SQL. Ils ne sont PAS schema-less. Tabulares.spark.createDataFrame(spark.rdd ou pandas.dataframe) -->
-
-
-
-
-
-<!-- https://app.jedha.co/course/distributed-computing-rdd-ft/03-intro-to-pyspark-quiz -->
-
-Question : Big Data - Introduction to PySpark - What is the primary access point to the Spark framework that allows you to use RDDs (resilient distributed dataset)?
-Answer  : Spark Context
-
-
-Question : Big Data - Introduction to PySpark - What is an RDD (Resilient Distributed Dataset) in Apache Spark?
-Answer  : A collection of objects
-
-
-Question : Big Data - Introduction to PySpark - Which method is used to create an RDD by parallelizing an existing collection?
-Answer  :
-
-``sc.parallelize(...)``
-
-
-Question : Big Data - Introduction to PySpark - What is the purpose of lazy evaluation in Spark?
-Answer  : Spark executes all applied transformations when an action is called
-
-Question : Big Data - Introduction to PySpark - Which action is used to retrieve the first few elements of an RDD (Resilient Distributed Dataset) ?
-Answer  :
-
-``.take(num)``
-
-
-Question : Big Data - Introduction to PySpark - What type of operations in Spark trigger the execution of transformations?
-Answer  : Actions
-
-
-Question : Big Data - Introduction to PySpark - Which language is Apache Spark primarily written in?
-Answer  : Scala
-
-
-Question : Big Data - Introduction to PySpark - What does PySpark refer to?
-Answer  : Spark's Python API
-
-
-
-Question : Big Data - Introduction to PySpark - Which component is the slowest when comparing CPU, Memory, Disk, and Network?
-Answer  : Network
-
-
-
-Question : Big Data - Introduction to PySpark - What is one of the challenges of debugging PySpark?
-Answer  :
-
-* Debugging distributed systems is hard
-* Debugging mixed languages is hard
-* Lazy evaluation can be difficult to debug
-
-
-
-
-
 
 
 

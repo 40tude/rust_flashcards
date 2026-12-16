@@ -45,7 +45,9 @@ The region cannot be changed later. To move a service, create a new one.
 At each push to `main`, GitHub runs the tests described in `.github/workflows/ci.yml`. Render does not wait for them by default, so change this setting for each service:
 
 1. Open the service in the Render dashboard, then select **Settings**.
-2. Set **Auto-Deploy** to **After CI Checks Pass**.
+2. Set **Auto-Deploy** to **After CI Checks Pass**, then select **Save changes**.
+
+   <img src="assets/ci_cd.webp" alt="Auto-Deploy setting in Render, set to After CI Checks Pass, with the Save changes button" width="700"/>
 
 If a test fails, Render does not deploy, and the previous version stays online. To see the results, open the **Actions** tab of the repository on GitHub.
 
@@ -63,7 +65,7 @@ The address is usually `https://<name>.onrender.com`. It is also shown at the en
 
 <img src="assets/py_deck_log.webp" alt="End of the Render logs, with the message Your service is live and the address of the application" width="700"/>
 
-The home page must show 111 cards for `rust_deck`, or 701 for `py_deck`.
+The home page must show 111 cards for `rust_deck`, or 690 for `py_deck`.
 
 <img src="assets/render_card.webp" alt="A card of the Rust deck displayed by the online application" width="700"/>
 
@@ -89,7 +91,7 @@ Add a service to the existing project. Do not create a new project.
 
    | Name | `DECK_ID` | `DECK_DISPLAY_NAME` | Cards |
    |---|---|---|---|
-   | `py-deck` | `py_deck` | `Python Data Science` | 701 |
+   | `py-deck` | `py_deck` | `Python Data Science` | 690 |
    | `sample-deck` | `deck` | `My Flashcards` | 7 |
 
    The name uses a hyphen, but `DECK_ID` uses an underscore, like the directory in `static/`.
