@@ -56,6 +56,8 @@ The home page must show 111 cards for `rust_deck`, or 701 for `py_deck`.
 
 <img src="assets/render_card.webp" alt="A card of the Rust deck displayed by the online application" width="700"/>
 
+<img src="assets/py_deck_running.webp" alt="A card of the Python deck with a highlighted code snippet, displayed by the online application" width="700"/>
+
 | Deck | Address | Deployed |
 |---|---|---|
 | `rust_deck` | https://rust-deck.onrender.com | December 16, 2026 |
