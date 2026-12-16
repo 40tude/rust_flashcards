@@ -57,14 +57,14 @@ const ALL_CARDS: &[(&str, &str)] = &[
 /// Creates a test server that loads [`CARDS`] and keeps the session cookie.
 fn setup_test_server() -> TestServer {
     let (pool, _temp_dir) = common::create_test_pool().unwrap();
-    load_cards(&pool);
+    load_cards(&pool, CARDS);
     start_server(pool)
 }
 
-/// Creates a test server that loads [`CARDS`] and the image-only card [`IMAGE`].
-fn setup_server_with_image() -> TestServer {
+/// Creates a test server that loads the given cards and the image-only card [`IMAGE`].
+fn setup_server_with_image(cards: &str) -> TestServer {
     let (pool, _temp_dir) = common::create_test_pool().unwrap();
-    load_cards(&pool);
+    load_cards(&pool, cards);
 
     let deck_dir = tempfile::TempDir::new().unwrap();
     let img_dir = deck_dir.path().join("img");
@@ -75,9 +75,9 @@ fn setup_server_with_image() -> TestServer {
     start_server(pool)
 }
 
-fn load_cards(pool: &common::DbPool) {
+fn load_cards(pool: &common::DbPool, cards: &str) {
     let md_dir = tempfile::TempDir::new().unwrap();
-    std::fs::write(md_dir.path().join("test.md"), CARDS).unwrap();
+    std::fs::write(md_dir.path().join("test.md"), cards).unwrap();
     markdown::load_markdown(pool, md_dir.path().to_str().unwrap()).unwrap();
 }
 
@@ -390,7 +390,7 @@ async fn test_no_matching_cards() {
 /// Tests that clearing "All images" hides image-only cards.
 #[tokio::test]
 async fn test_images_excluded() {
-    let server = setup_server_with_image();
+    let server = setup_server_with_image(CARDS);
     assert_contains(&load_page(&server, "/").await, "5 total cards");
     apply_filters(
         &server,
@@ -410,9 +410,14 @@ async fn test_images_excluded() {
 }
 
 /// Tests that selecting no category shows only image-only cards.
+///
+/// A Markdown card without a category must not be mistaken for an image.
 #[tokio::test]
 async fn test_images_only_mode() {
-    let server = setup_server_with_image();
+    let server = setup_server_with_image(&format!(
+        "{CARDS}\n\nQuestion : Who wrote Hamlet?\nAnswer : Shakespeare"
+    ));
+    assert_contains(&load_page(&server, "/").await, "6 total cards");
     apply_filters(
         &server,
         &[("all_subcategories", "on"), ("all_images", "on")],

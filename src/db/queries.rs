@@ -185,8 +185,10 @@ pub fn count_filtered_flashcards(
     // Category filter
     if let Some(ref cats) = filters.categories {
         if cats.is_empty() {
-            // Empty vec means "no categories" - only match image-only cards
-            query_parts.push("AND category IS NULL".to_string());
+            // Empty vec means "images only". A null category is not enough to
+            // identify images: Markdown cards can have no category either.
+            query_parts.push("AND question_html = ?".to_string());
+            params.push(Box::new(IMAGE_QUESTION_HTML));
         } else {
             let placeholders = cats.iter().map(|_| "?").collect::<Vec<_>>().join(",");
             query_parts.push(format!("AND category IN ({})", placeholders));
@@ -253,8 +255,10 @@ pub fn get_filtered_random_flashcard(
     // Category filter
     if let Some(ref cats) = filters.categories {
         if cats.is_empty() {
-            // Empty vec means "no categories" - only match image-only cards
-            query_parts.push("AND category IS NULL".to_string());
+            // Empty vec means "images only". A null category is not enough to
+            // identify images: Markdown cards can have no category either.
+            query_parts.push("AND question_html = ?".to_string());
+            params.push(Box::new(IMAGE_QUESTION_HTML));
         } else {
             let placeholders = cats.iter().map(|_| "?").collect::<Vec<_>>().join(",");
             query_parts.push(format!("AND category IN ({})", placeholders));
