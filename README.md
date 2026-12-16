@@ -11,7 +11,7 @@ A web-based flashcard application with full-text search and multi-deck support, 
 - **Image-only flashcards** support
 - **Session-based practice** with spaced repetition (avoids recently seen cards)
 - **Responsive design** with Bootstrap
-- **Heroku deployment ready**
+- **Docker image** ready to deploy on [Render](https://render.com)
 
 
 
@@ -33,6 +33,8 @@ cargo run
 ```
 * Open at http://localhost:3000 (to use another port, see [Change the port](docs/getting_started.md#change-the-port))
 * Press ENTER
+
+For prerequisites, adding or editing cards, Docker, and troubleshooting, see [Getting Started](docs/getting_started.md).
 
 
 <div align="center">
@@ -152,69 +154,19 @@ $V = \frac{d}{t} = \frac{D}{\frac{D}{2\cdot40} + \frac{D}{2\cdot60}} = \frac{2}{
 
 
 
-## Heroku Deployment
+## Deployment
 
-### Deploy the default deck
+The Rust deck is online at https://rust-deck.onrender.com. The first visit after a period of inactivity takes about one minute, because the free plan puts the application to sleep.
 
-**1. Setup Heroku**
-* Create a free account on [Heroku](https://www.heroku.com/)
-* Install [Heroku CLI](https://devcenter.heroku.com/articles/heroku-cli).
-* Z! IMPORTANT
-    * Heroku does not allow "_" in project names, use "-" instead.
+The application is hosted on [Render](https://render.com), which builds the `Dockerfile` each time `main` changes on GitHub. Each deck has its own service, configured with two environment variables:
 
-**2. Deploy the deck**
-Go into the project directory
-* Optionally open the project with VSCode
+| Variable | Example |
+|---|---|
+| `DECK_ID` | `rust_deck` |
+| `DECK_DISPLAY_NAME` | `My Rust Deck` |
 
-```powershell
-heroku create rust-flashcards --buildpack emk/rust # # Create Heroku app `rust-flashcards` with Rust buildpack
-git remote -v # Check the 2 lines heroku  https://git.heroku.com/rust-flashcards.git (fetch and push)
-heroku auth:token # Copy the generated token
-
-# Set environment variables
-heroku config:set DECK_DISPLAY_NAME="My Flashcards"
-
-git push heroku main # When the dialog box popup, enter ANY name and paste the token.
-
-# Open the URL displayed (https://rust-flashcards-XXXX.herokuapp.com/)
-```
-
-
-### Multi-Deck Deployment
-
-```powershell
-heroku create py-deck42 --buildpack emk/rust # # Create Heroku app `py-deck42` with Rust buildpack
-# Keep aside : https://py-deck42-1885ac61ad10.herokuapp.com/ | https://git.heroku.com/py-deck42.git
-
-# Set environment variables
-heroku config:set DECK_ID=py_deck DECK_DISPLAY_NAME="Python Data Science" -a py-deck42
-
-git remote add py-deck42 https://git.heroku.com/py-deck42.git
-git remote -v # Check the 2 lines https://git.heroku.com/py-deck42.git (fetch and push)
-heroku auth:token
-git push py-deck42 main
-
-# Open the URL displayed (https://py-deck42-1885ac61ad10.herokuapp.com/)
-```
-
-Below this is how the checklist to deploy the Rust Deck on Heroku
-
-```powershell
-heroku create rust-deck --buildpack emk/rust # https://rust-deck-befcc06ba7fa.herokuapp.com/ | https://git.heroku.com/rust-deck.git
-heroku config:set DECK_ID=rust_deck DECK_DISPLAY_NAME="My Rust Deck" -a rust-deck
-
-git remote add rust-deck https://git.heroku.com/rust-deck.git
-git remote -v
-heroku auth:token
-git push rust-deck main
-
-# Open the URL: https://rust-deck-befcc06ba7fa.herokuapp.com/
-```
-
-
-
-
-
+* To put a deck online, follow [Deploy on Render](docs/render.md).
+* To test the image on your computer first, see [Run in a Docker container](docs/getting_started.md#run-in-a-docker-container).
 
 ## Development
 

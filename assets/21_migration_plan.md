@@ -4,7 +4,7 @@ Prices and limits were read on the providers' official pages on December 15, 202
 
 ## Decision
 
-**Render was chosen on December 16, 2026**, and `rust_deck` is online at https://rust-deck.onrender.com. Creating the account required no payment card, and the Frankfurt region is available with the free plan. Follow [render.md](render.md) to deploy or update a deck.
+**Render was chosen on December 16, 2026**, and `rust_deck` is online at https://rust-deck.onrender.com. Creating the account required no payment card, and the Frankfurt region is available with the free plan. Follow [render.md](../docs/render.md) to deploy or update a deck.
 
 The rest of this document records the comparison made before the decision. The Railway steps were not tested, and are kept as an alternative.
 
@@ -59,7 +59,7 @@ The three decks were tested with the limits of the Render free plan (0.1 CPU and
 
 These figures come from a local machine. They do not include the wake-up time of the hosting platform or the network.
 
-To repeat the test, follow [Run in a Docker container](getting_started.md#run-in-a-docker-container).
+To repeat the test, follow [Run in a Docker container](../docs/getting_started.md#run-in-a-docker-container).
 
 ## Step 2: Deploy the first deck on Railway
 
@@ -108,18 +108,8 @@ Connect each service to the GitHub repository in its Railway settings, with `mai
 
 ## Step 5: Remove Heroku
 
-Do this only once the new addresses work:
+**Done on December 16, 2026.** The three Heroku Git remotes, `Procfile`, and `.slugignore` were removed. `README.md` and `CLAUDE.md` now describe the deployment on Render.
 
-```powershell
-git remote remove heroku
-git remote remove py-deck42
-git remote remove rust-deck
-```
+## Remaining step
 
-Delete `Procfile` and `.slugignore`, then update the deployment sections of `README.md` and `CLAUDE.md`.
-
-## Remaining steps
-
-1. Use `rust_deck` online for a few days.
-2. Deploy `py_deck` by following [render.md](render.md#deploy-another-deck).
-3. Remove Heroku, as described in step 5.
+Deploy `py_deck` by following [render.md](../docs/render.md#deploy-another-deck).

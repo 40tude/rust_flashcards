@@ -4,7 +4,7 @@ Date: December 15, 2026. Commit analyzed: `b5f916c`.
 
 ## Summary
 
-The project is healthy. It builds without changes on Rust 1.100.1, all tests pass, and all three decks load and serve cards. The only obstacle to running it locally was port 8080, which Windows had reserved on the development machine. The project now uses port 3000 (see [getting_started.md](getting_started.md)).
+The project is healthy. It builds without changes on Rust 1.100.1, all tests pass, and all three decks load and serve cards. The only obstacle to running it locally was port 8080, which Windows had reserved on the development machine. The project now uses port 3000 (see [getting_started.md](../docs/getting_started.md)).
 
 The application is also easy to host: it is one binary of about 4.5 MB with no external database, and it used about 9 MB of memory when tested on Windows.
 
@@ -44,15 +44,15 @@ The application is also easy to host: it is one binary of about 4.5 MB with no e
 | Priority | Problem | Evidence |
 |---|---|---|
 | Low | Two book covers are neither committed nor used by any card | `clean_archi.webp` and `pragmatic_prog.webp` in `rust_deck` |
-| Low | `CLAUDE.md` is out of date | It lists options such as `--deck` and `--rebuild-deck`, which are now `--deck-id` and `--rebuild-deck-id` |
 | Low | Errors are returned with HTTP status 200 | Seen with the keyword error described below, since fixed |
 
 None of these problems prevents a deployment.
 
-Three problems found during the analysis have been fixed:
+Four problems found during the analysis have been fixed:
 
 - Keywords with an accent, a hyphen, or a symbol (`catégorie`, `scikit-learn`, `C++`) made the home page fail until the session was reset.
 - Subcategories with `&` or an accent, such as `Cargo & Tooling`, matched no cards. Categories were affected in the same way, but no current category has such a name.
 - Images in 16 cards of `py_deck` pointed to directories that no longer exist.
+- `CLAUDE.md` listed options that no longer existed, such as `--deck` and `--rebuild-deck`.
 
 Search ignores symbols, so `C++` finds every card that contains the word `C`.
