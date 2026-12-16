@@ -156,7 +156,12 @@ $V = \frac{d}{t} = \frac{D}{\frac{D}{2\cdot40} + \frac{D}{2\cdot60}} = \frac{2}{
 
 ## Deployment
 
-The Rust deck is online at https://rust-deck.onrender.com. The first visit after a period of inactivity takes about one minute, because the free plan puts the application to sleep.
+Two decks are online:
+
+* Rust: https://rust-deck.onrender.com
+* Python and data science: https://py-deck.onrender.com
+
+The first visit after a period of inactivity takes about one minute, because the free plan puts the application to sleep.
 
 The application is hosted on [Render](https://render.com), which builds the `Dockerfile` each time `main` changes on GitHub. Each deck has its own service, configured with two environment variables:
 

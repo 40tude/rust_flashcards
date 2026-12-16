@@ -4,6 +4,8 @@ This guide puts one deck online with the free plan of [Render](https://render.co
 
 Each deck needs its own service. The same image serves all the decks, and the `DECK_ID` variable selects the one to show.
 
+On Render, a **service** is one running application, with its own address. A **project** is only a folder that groups services. Keep all the decks in the same project: one project, one service per deck.
+
 ## Before you start
 
 - Check that the application works [in a Docker container](getting_started.md#run-in-a-docker-container).
@@ -12,7 +14,7 @@ Each deck needs its own service. The same image serves all the decks, and the `D
 
 ## Create the service
 
-1. Open https://dashboard.render.com, then select **New** and **Web Service**.
+1. Open https://dashboard.render.com, then select **New** and **Web Service**. If a deck is already online, start from [Deploy another deck](#deploy-another-deck) instead.
 2. Connect your GitHub account, and give Render access to the `rust_flashcards` repository only. Select the repository.
 3. Fill in the form:
 
@@ -46,24 +48,40 @@ Wait until the status is **Live**. The first deployment took 2 minutes and 19 se
 
 The warning `Failed to load .env: path not found` is normal. The settings come from the environment variables, not from a `.env` file.
 
-The address is usually `https://<name>.onrender.com`. It is also shown at the end of the logs. The home page must show 111 cards for `rust_deck`.
+The address is usually `https://<name>.onrender.com`. It is also shown at the end of the logs.
+
+<img src="assets/py_deck_log.webp" alt="End of the Render logs, with the message Your service is live and the address of the application" width="700"/>
+
+The home page must show 111 cards for `rust_deck`, or 701 for `py_deck`.
 
 <img src="assets/render_card.webp" alt="A card of the Rust deck displayed by the online application" width="700"/>
 
 | Deck | Address | Deployed |
 |---|---|---|
 | `rust_deck` | https://rust-deck.onrender.com | December 16, 2026 |
+| `py_deck` | https://py-deck.onrender.com | December 16, 2026 |
 
-The filters, cards, and images of this deck were checked online on that date. A card took about 0.1 seconds to load from France.
+The filters, cards, and images of both decks were checked online on that date. A card took about 0.1 seconds to load from France.
 
 ## Deploy another deck
 
-Create another service from the same repository, with these values:
+Add a service to the existing project. Do not create a new project.
 
-| Name | `DECK_ID` | `DECK_DISPLAY_NAME` | Cards |
-|---|---|---|---|
-| `py-deck` | `py_deck` | `Python Data Science` | 703 |
-| `sample-deck` | `deck` | `My Flashcards` | 7 |
+1. In the Render dashboard, open the project that contains the first deck (**My project** by default).
+2. Under the list of services, select **+ New**, then **Web Service**.
+
+   <img src="assets/py_deck_new.webp" alt="Project page in Render, with the rust-deck service and the New button below it" width="700"/>
+
+3. Follow [Create the service](#create-the-service) from step 2, with the same repository. Change only the name and the environment variables:
+
+   | Name | `DECK_ID` | `DECK_DISPLAY_NAME` | Cards |
+   |---|---|---|---|
+   | `py-deck` | `py_deck` | `Python Data Science` | 701 |
+   | `sample-deck` | `deck` | `My Flashcards` | 7 |
+
+   The name uses a hyphen, but `DECK_ID` uses an underscore, like the directory in `static/`.
+
+   <img src="assets/py_deck_env.webp" alt="Environment variables of the py_deck service in the Render form" width="700"/>
 
 ## Update a deck
 

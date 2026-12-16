@@ -110,6 +110,6 @@ Connect each service to the GitHub repository in its Railway settings, with `mai
 
 **Done on December 16, 2026.** The three Heroku Git remotes, `Procfile`, and `.slugignore` were removed. `README.md` and `CLAUDE.md` now describe the deployment on Render.
 
-## Remaining step
+## Step 6: Deploy the second deck
 
-Deploy `py_deck` by following [render.md](../docs/render.md#deploy-another-deck).
+**Done on December 16, 2026.** `py_deck` is online at https://py-deck.onrender.com. The migration is complete.

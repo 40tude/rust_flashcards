@@ -67,7 +67,7 @@ $env:PROPTEST_CASES='1000'; cargo test proptests
 ## Deployment
 
 - **Host:** Render, free plan. Each deck is a separate web service built from the `Dockerfile`.
-- **Online:** `rust_deck` at https://rust-deck.onrender.com
+- **Online:** `rust_deck` at https://rust-deck.onrender.com and `py_deck` at https://py-deck.onrender.com
 - **Deploy:** push `main` to GitHub. Render rebuilds every connected service.
 - **Configuration:** `DECK_ID` and `DECK_DISPLAY_NAME` are set on each service. Render sets `PORT`.
 - **Image:** it contains every deck, with databases built in advance. `.dockerignore` lists the files left out of the build.
