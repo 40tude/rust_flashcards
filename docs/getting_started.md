@@ -29,7 +29,7 @@ Open http://localhost:3000 and press ENTER to start practicing. Press Ctrl+C in 
 | Deck ID | Content | Cards |
 |---|---|---|
 | `deck` | Small sample, loaded by default | 7 |
-| `py_deck` | Python and data science | 703 |
+| `py_deck` | Python and data science | 701 |
 | `rust_deck` | Rust | 111 |
 
 The first run of a deck builds its database, for example `rust_deck.db`. This took about 2 seconds for `rust_deck` and 10 seconds for `py_deck` in a release build. Later runs reuse the file and start almost instantly.

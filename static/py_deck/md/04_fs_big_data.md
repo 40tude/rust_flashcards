@@ -249,12 +249,6 @@ Scala
 
 
 
-Question : Big Data - Introduction to Spark - What does PySpark refer to?
-Answer  :
-
-Spark's Python API
-
-
 
 Question : Big Data - Introduction to Spark - Which component is the slowest when comparing CPU, Memory, Disk, and Network?
 Answer  :

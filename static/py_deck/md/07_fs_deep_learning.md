@@ -459,9 +459,6 @@ Answer   : The neural network model architecture
 Question : Deep Learning - Neural networks - How do data scientists typically determine the number of layers and neurons in a neural network?
 Answer   : Through trial and error and comparing models
 
-Question : Deep Learning - Neural networks - What is the purpose of an activation function in a neural network?
-Answer   : To add non-linearity to the network's behavior
-
 
 
 <!--
